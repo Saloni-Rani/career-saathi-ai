@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -51,7 +52,7 @@ function CareerRoadmap() {
 
       try {
         const response = await axios.get(
-          'http://localhost:5001/api/roadmap',
+          `${API_BASE_URL}/api/roadmap`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -159,7 +160,7 @@ function CareerRoadmap() {
 
     try {
       const response = await axios.put(
-        'http://localhost:5001/api/roadmap',
+        `${API_BASE_URL}/api/roadmap`,
         roadmap,
         {
           headers: {

@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -150,7 +151,7 @@ function AssessmentResults() {
       setError('');
 
       const response = await fetch(
-        'http://localhost:5001/api/assessments/my-assessment',
+        `${API_BASE_URL}/api/assessments/my-assessment`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

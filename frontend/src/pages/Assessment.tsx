@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -390,7 +391,7 @@ function Assessment() {
       setSubmitting(true);
 
       const response = await fetch(
-        'http://localhost:5001/api/assessments',
+        `${API_BASE_URL}/api/assessments`,
         {
           method: 'POST',
           headers: {

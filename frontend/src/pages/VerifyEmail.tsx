@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -22,7 +23,7 @@ function VerifyEmail() {
     const verifyEmail = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5001/api/auth/verify-email?token=${encodeURIComponent(token)}`
+          `${API_BASE_URL}/api/auth/verify-email?token=${encodeURIComponent(token)}`
         );
 
         const data = await response.json();

@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -54,7 +55,7 @@ function AdminDashboard() {
         const token = localStorage.getItem('token');
 
         const response = await fetch(
-          'http://localhost:5001/api/admin/dashboard',
+          `${API_BASE_URL}/api/admin/dashboard`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

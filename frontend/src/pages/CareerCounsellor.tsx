@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -105,7 +106,7 @@ function CareerCounsellor() {
     ) {
       try {
         const response = await axios.get(
-          'http://localhost:5001/api/assessments/my-assessment',
+          `${API_BASE_URL}/api/assessments/my-assessment`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,7 +15,7 @@ function ForgotPassword() {
 
     try {
       const response = await fetch(
-        'http://localhost:5001/api/auth/forgot-password',
+        `${API_BASE_URL}/api/auth/forgot-password`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -1,3 +1,4 @@
+import API_BASE_URL from '../api';
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -49,7 +50,7 @@ function AssessmentHistory() {
       setError('');
 
       const response = await fetch(
-        'http://localhost:5001/api/assessments/history',
+        `${API_BASE_URL}/api/assessments/history`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
