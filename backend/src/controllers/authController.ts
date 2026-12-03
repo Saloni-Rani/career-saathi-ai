@@ -13,14 +13,8 @@ export const register = async (req: Request, res: Response) => {
   try {
     const { name, email, password, role } = req.body;
 
-    const skipEmailVerification =
-      process.env.NODE_ENV === 'development' &&
-      process.env.DEV_SKIP_EMAIL_VERIFICATION === 'true';
-      console.log('Registration bypass check:', {
-  nodeEnv: process.env.NODE_ENV,
-  skipSetting: process.env.DEV_SKIP_EMAIL_VERIFICATION,
-  bypassActive: skipEmailVerification,
-});
+    // Email verification is disabled.
+    const skipEmailVerification = true;
 
     // Validate required fields
     if (!name || !email || !password || !role) {
@@ -79,46 +73,19 @@ export const register = async (req: Request, res: Response) => {
     // Securely hash the password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Generate verification token only when verification is required
-    const verificationToken = skipEmailVerification
-      ? undefined
-      : randomBytes(32).toString('hex');
-
-    const hashedToken = verificationToken
-      ? createHash('sha256')
-          .update(verificationToken)
-          .digest('hex')
-      : undefined;
-
-    const verificationTokenExpires = verificationToken
-      ? new Date(Date.now() + 30 * 60 * 1000)
-      : undefined;
-
-    // Create account
+    // Create account without requiring email verification
     const user = await User.create({
       name: cleanName,
       email: cleanEmail,
       password: hashedPassword,
       role,
-      isVerified: skipEmailVerification,
-      verificationToken: hashedToken,
-      verificationTokenExpires,
+      isVerified: true,
+      verificationToken: undefined,
+      verificationTokenExpires: undefined,
     });
 
-    // Send verification email when bypass is disabled
-    if (verificationToken) {
-      const verificationUrl = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
-
-      await sendVerificationEmail({
-        email: user.email,
-        verificationUrl,
-      });
-    }
-
     return res.status(201).json({
-      message: skipEmailVerification
-        ? 'Test account created successfully. You can now log in.'
-        : 'Account created! Please verify your email before logging in.',
+      message: 'Account created successfully! You can now log in.',
       user: {
         id: user._id,
         name: user.name,
@@ -221,10 +188,13 @@ export const login = async (req: Request, res: Response) => {
       });
     }
 
+    // Email verification is not required for login.
+    // Automatically verify existing accounts on successful login.
     if (!user.isVerified) {
-      return res.status(403).json({
-        message: 'Please verify your email before logging in.',
-      });
+      user.isVerified = true;
+      user.verificationToken = undefined;
+      user.verificationTokenExpires = undefined;
+      await user.save();
     }
 
     const jwtSecret = process.env.JWT_SECRET;
@@ -266,65 +236,14 @@ export const resendVerificationEmail = async (
   res: Response
 ) => {
   try {
-    const { email } = req.body;
-
-    if (typeof email !== 'string' || !email.trim()) {
-      return res.status(400).json({
-        message: 'Please provide your email address.',
-      });
-    }
-
-    const user = await User.findOne({
-      email: email.trim().toLowerCase(),
-    });
-
-    if (!user) {
-      return res.status(200).json({
-        message: 'If the account exists, a verification email will be sent.',
-      });
-    }
-
-    if (user.isVerified) {
-      return res.status(200).json({
-        message: 'Your email is already verified. You can log in.',
-      });
-    }
-
-    const verificationToken = randomBytes(32).toString('hex');
-
-    const hashedToken = createHash('sha256')
-      .update(verificationToken)
-      .digest('hex');
-
-    user.verificationToken = hashedToken;
-    user.verificationTokenExpires = new Date(
-      Date.now() + 30 * 60 * 1000
-    );
-
-    await user.save();
-
-    const frontendUrl = process.env.FRONTEND_URL;
-
-    if (!frontendUrl) {
-      throw new Error('FRONTEND_URL is not configured.');
-    }
-
-    const verificationUrl =
-      `${frontendUrl}/verify-email?token=${verificationToken}`;
-
-    await sendVerificationEmail({
-      email: user.email,
-      verificationUrl,
-    });
-
     return res.status(200).json({
-      message: 'A new verification email has been sent.',
+      message: 'Email verification is disabled.',
     });
   } catch (error) {
     console.error('Resend verification error:', error);
 
     return res.status(500).json({
-      message: 'Unable to resend verification email.',
+      message: 'Unable to process your request.',
     });
   }
 };
@@ -350,7 +269,7 @@ export const forgotPassword = async (
     // Do not reveal whether an account exists.
     if (!user) {
       return res.status(200).json({
-        message: 'If your verified account exists, a password reset email will be sent.',
+        message: 'If your account exists, a password reset email will be sent.',
       });
     }
 
@@ -382,7 +301,7 @@ export const forgotPassword = async (
     });
 
     return res.status(200).json({
-      message: 'If your verified account exists, a password reset email will be sent.',
+      message: 'If your account exists, a password reset email will be sent.',
     });
   } catch (error) {
     console.error('Forgot password error:', error);
