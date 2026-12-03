@@ -1,0 +1,20 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Backups
+frontend-backup/
+
+# System files
+.DS_Store
+
+# Logs
+*.log
